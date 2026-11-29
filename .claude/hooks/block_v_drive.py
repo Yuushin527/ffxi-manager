@@ -94,6 +94,15 @@ def dos_target(drive):
     return buf.value if n else ""
 
 
+def _isjunction_old(path):
+    """os.path.isjunction（Python 3.12〜）の代わり。3.11 以前の islink はジャンクションを見分けないため（2026-11-29 院長室PC の 3.10 で分かった）。
+    リンク自体の属性（lstat）の再解析タグがマウントポイント＝ジャンクションかを見る。行き先には入らない。"""
+    try:
+        return getattr(os.lstat(path), "st_reparse_tag", 0) == 0xA0000003  # IO_REPARSE_TAG_MOUNT_POINT
+    except (OSError, ValueError):
+        return False
+
+
 def link_hit(p, depth=0):
     """パスの途中にジャンクション・シンボリックリンク・subst があり、その先が V なら True。
     V の中そのものには触らない（リンクの行き先はリンクのある側のドライブに書いてある）。"""
@@ -104,7 +113,7 @@ def link_hit(p, depth=0):
         return False
     if hit(dos_target(p[0])):
         return True
-    isj = getattr(os.path, "isjunction", lambda _: False)
+    isj = getattr(os.path, "isjunction", None) or _isjunction_old
     cur = p[:2] + "\\"
     parts = [x for x in re.split(r"[\\/]+", p[2:]) if x]
     for i, part in enumerate(parts):
