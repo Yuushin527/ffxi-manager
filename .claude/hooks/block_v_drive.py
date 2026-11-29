@@ -10,6 +10,8 @@
 判定の途中で例外が出たら止める側に倒す。入力が読めないときも止める。
 
 正本は ys-nami/.claude/hooks/block_v_drive.py。ほかのリポジトリへは同じ中身を写す（tools/v_guard_install.py が写す）。
+**このファイルを直接書き換えない**（書きかけの間も動いていて、途中の版で道具が全部止まったり、書き間違いの版で素通りになったりする）。
+作業用の一時フォルダに写して直し、ys-nami で python -I tools/v_guard_install.py --update <写し>（試験に通ったときだけ入れ替えて配る）。
 確かめ方: python -I tools/v_guard_test.py（ys-nami）
 """
 import json
