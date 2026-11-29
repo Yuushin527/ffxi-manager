@@ -79,7 +79,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "f=\"$CLAUDE_PROJECT_DIR/.claude/hooks/block_v_drive.py\"; [ -f \"$f\" ] || exit 0; python -I \"$f\"",
+            "command": "f=\"$CLAUDE_PROJECT_DIR/.claude/hooks/block_v_drive.py\"; [ -f \"$f\" ] || exit 0; python -I \"$f\"; rc=$?; if [ \"$rc\" -eq 1 ]; then echo \"V ドライブの見張りのファイルが壊れていて読み込めないので、すべての操作を止めています。AI は直せません。ユーザーに伝えてください（直し方は ys-nami の docs/v-drive-guard.md の「見張りが壊れて全部止まったら」）\" >&2; exit 2; fi; exit \"$rc\"",
             "shell": "bash",
             "timeout": 30
           }
