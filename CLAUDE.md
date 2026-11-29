@@ -6,6 +6,7 @@
 - いまはロックがかかっているが、V ドライブは存在する。ロックが外れていても・見えていても触らない
 - 全ドライブを走査する処理（`find /`・全ドライブの `Get-ChildItem`・Everything などの検索・`Get-PSDrive` の総なめ）では V: を必ず除外する
 - 仕組みでも止めている: `.claude/settings.json` の `permissions.deny` に V ドライブのルール（`Read(//v/**)`・`Bash(* V:**)`・`PowerShell(* V:**)` など）と、ツールを使う前に毎回調べる見張りのフック `.claude/hooks/block_v_drive.py`（正本は ys-nami）。PC 全体の `~/.claude/settings.json` にも ys-nami の開始処理が入れる。消さない・弱めない（2026-11-29 に代わりのドライブで、すべての確認を省く起動でも止まるのを確かめた。仕組みは ys-nami の docs/v-drive-guard.md）
+- **この PC で最初にやること**: セッションを始めたら、何より先に、この PC の `~/.claude/settings.json` に V ドライブの見張り（`block_v_drive.py`）が入っているか確かめる。無ければ `python -I ~/git/ys-nami/tools/v_guard_install.py` を実行して PC 全体に入れる（ys-nami の開始処理は毎回これを自動で行う。ys-nami が無い PC はユーザーに伝える。院長 2026-11-29）
 
 ## プロジェクト概要
 
