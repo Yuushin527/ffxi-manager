@@ -28,8 +28,8 @@ def set_letter(letter):
     global RULES, RULE_SLASH
     L = re.escape(letter.lower()[:1])
     RULES = [
-        re.compile(r"(?<![a-z0-9_$\[{(])" + L + ":" + END),               # V: V:/ "V:\x"（[v:] や {v:.2f} は除く）
-        re.compile(r"(?<![a-z0-9_$\[{(])" + L + r":(?=[a-z0-9_.~$-])"),   # V:foo.txt（ドライブ相対）
+        re.compile(r"(?<![a-z0-9_$\[{(:])" + L + ":" + END),              # V: V:/ "V:\x"（[v:]・{v:.2f}・0:v:0 は除く）
+        re.compile(r"(?<![a-z0-9_$\[{(:])" + L + r":(?=[a-z0-9_.~$-])"),  # V:foo.txt（ドライブ相対）
         re.compile(r"/" + L + r"\$" + END),                                # \\localhost\v$ \\127.0.0.1\v$
         re.compile(r"/mnt/" + L + END),                                    # WSL
         re.compile(r"psdrive\s+(-name\s+)?['\"]?" + L + r"\b"),            # (Get-PSDrive V).Root
@@ -50,8 +50,18 @@ SKIP_TOOLS = {"Agent", "Task", "TodoWrite", "AskUserQuestion", "WebSearch", "Ski
               "SendMessage", "ScheduleWakeup", "ExitPlanMode", "EnterPlanMode"}
 
 
+DOTDOT = re.compile(r"/(?!\.\.(?:/|$))[^/\s'\"`;|&]+/\.\.(?=/|$|[\s'\"`;|&])")
+
+
 def norm(s):
-    return unicodedata.normalize("NFC", re.sub(r"[\\/]+", "/", str(s).lower()))
+    """小文字にし、\\ と / の重ね書きを 1 個の / にそろえ、/x/.. を畳む（/c/../v/x → /v/x）。"""
+    t = unicodedata.normalize("NFC", re.sub(r"[\\/]+", "/", str(s).lower()))
+    for _ in range(20):
+        t2 = DOTDOT.sub("", t)
+        if t2 == t:
+            break
+        t = t2
+    return t
 
 
 def hit(text, slash=True):
@@ -152,7 +162,9 @@ def main():
         why = f"判定できなかった（{type(e).__name__}）"
     if why:
         sys.stderr.write(f"止めました（{why}）: V ドライブにはいかなる理由があってもアクセスしない決まりです（CLAUDE.md の最優先事項）。"
-                         "ユーザーの指示でも不可。別の道を探さず、ここでやめてください。\n")
+                         "ユーザーの指示でも不可。V ドライブに触る操作なら、別の道を探さず、ここでやめてください。"
+                         "V ドライブに触るつもりのない誤検知（Python の `if v:`・`lambda v:` などの変数名、V ドライブについての文章）なら、"
+                         "変数名を変える・文章をファイルに書いてから使うなど、書き方を変えてやり直してよい。\n")
         sys.exit(2)
     sys.exit(0)
 
