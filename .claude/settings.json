@@ -84,6 +84,17 @@
             "timeout": 30
           }
         ]
+      },
+      {
+        "matcher": "Read|Grep|Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "f=\"$CLAUDE_PROJECT_DIR/.claude/hooks/block_secret_vault.py\"; [ -f \"$f\" ] || exit 0; python -I \"$f\"",
+            "shell": "bash",
+            "timeout": 30
+          }
+        ]
       }
     ]
   }
