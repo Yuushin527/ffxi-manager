@@ -95,6 +95,41 @@
             "timeout": 30
           }
         ]
+      },
+      {
+        "matcher": "Read|Grep|Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "f=\"$CLAUDE_PROJECT_DIR/.claude/hooks/block_local_config_dump.py\"; [ -f \"$f\" ] || exit 0; python -I \"$f\"",
+            "shell": "bash",
+            "timeout": 30
+          }
+        ]
+      },
+      {
+        "matcher": "Write|Edit|MultiEdit|NotebookEdit|Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "f=\"$CLAUDE_PROJECT_DIR/.claude/hooks/redact_secrets.py\"; [ -f \"$f\" ] || exit 0; python -I \"$f\"",
+            "shell": "bash",
+            "timeout": 30
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "f=\"$CLAUDE_PROJECT_DIR/.claude/hooks/redact_secrets.py\"; [ -f \"$f\" ] || exit 0; python -I \"$f\"",
+            "shell": "bash",
+            "timeout": 30
+          }
+        ]
       }
     ]
   }
